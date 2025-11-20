@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AuthService {
-  static const String baseUrl = 'http://192.168.168.216:8000/api';
+  static const String baseUrl = 'http://127.0.0.1:8000/api';
 
   static Future<Map<String, dynamic>> login({
     required String username,
@@ -28,54 +28,45 @@ class AuthService {
       );
 
       final data = jsonDecode(response.body);
-      print("RESPONSE: ${response.body}");
+      // print("RESPONSE: ${response.body}");
 
       if (response.statusCode == 200 && data['success'] == true) {
-        SharedPreferences prefs = await SharedPreferences.getInstance();
-        await prefs.setString('token', data['access_token']);
-
         return {
           'success': true,
           'message': data['message'],
           'data': data['user'],
+          'token': data['access_token'], // FIX: token dikembalikan
         };
+      } else {
+        return {'success': false, 'message': data['message'] ?? "Login gagal"};
       }
-
+    } catch (e) {
       return {
         'success': false,
-        'message': data['message'] ?? "Login gagal",
-        'remaining_attempts': data['remaining_attempts'],
-        'warning': data['warning'],
+        'message': "Tidak dapat terhubung ke server: $e",
       };
-    } catch (e) {
-      return {'success': false, 'message': "Terjadi kesalahan koneksi: $e"};
     }
   }
 
   static Future<bool> logout() async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString("token");
+
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final token = prefs.getString('token');
-
-      if (token == null) return false;
-
-      final url = Uri.parse('$baseUrl/logout');
-
       final response = await http.post(
-        url,
+        Uri.parse("$baseUrl/logout"),
         headers: {
-          'Accept': 'application/json',
-          'Authorization': 'Bearer $token',
+          "Authorization": "Bearer $token",
+          "Accept": "application/json",
         },
       );
 
       if (response.statusCode == 200) {
-        return true; // Logout berhasil
-      } else {
-        return false;
+        return true; // Server logout success
       }
+
+      return false;
     } catch (e) {
-      print("Logout error: $e");
       return false;
     }
   }

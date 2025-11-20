@@ -26,7 +26,7 @@ class CustomBottomNav extends StatelessWidget {
             icon: Icons.home,
             label: "Beranda",
             isActive: selectedIndex == 0,
-            onTap: () => Get.offAllNamed(Routes.HOME),
+            onTap: () => Get.offAllNamed(Routes.home),
           ),
           _BottomNavItem(
             icon: Icons.calendar_today_outlined,

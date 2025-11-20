@@ -35,7 +35,7 @@ dependencies:
   http: ^1.2.0
   flutter_localizations:
     sdk: flutter
-  image_input:  ^1.0.3
+  image_input:  ^0.0.5
 
   cupertino_icons: ^1.0.8
   google_fonts: ^6.3.2

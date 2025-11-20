@@ -151,7 +151,7 @@ class DokumenPage extends StatelessWidget {
                   icon: Icons.home,
                   label: "Beranda",
                   isActive: selectedIndex.value == 0,
-                  onTap: () => _navigate(0, Routes.HOME),
+                  onTap: () => _navigate(0, Routes.home),
                 ),
                 _BottomNavItem(
                   icon: Icons.calendar_month,

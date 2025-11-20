@@ -144,7 +144,7 @@ class InformasiDospemPage extends StatelessWidget {
             _BottomNavItem(
               icon: Icons.home,
               label: "Beranda",
-              onTap: () => Get.offAllNamed(Routes.HOME),
+              onTap: () => Get.offAllNamed(Routes.home),
             ),
             _BottomNavItem(
               icon: Icons.calendar_month,

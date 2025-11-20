@@ -246,7 +246,7 @@ class _BottomNavBar extends StatelessWidget {
             isActive: currentPage == myCtrl.PageType.home,
             onTap: () {
               controller.setPage(myCtrl.PageType.home);
-              Get.offAllNamed(Routes.HOME);
+              Get.offAllNamed(Routes.home);
             },
           ),
           _BottomNavItem(

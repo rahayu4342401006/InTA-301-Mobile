@@ -164,7 +164,7 @@ class ProfilePage extends StatelessWidget {
                 isActive: selectedIndex.value == 0,
                 onTap: () {
                   selectedIndex.value = 0;
-                  Get.offAllNamed(Routes.HOME);
+                  Get.offAllNamed(Routes.home);
                 },
               ),
               _BottomNavItem(

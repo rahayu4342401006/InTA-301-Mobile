@@ -69,7 +69,7 @@ void showLoginModal(BuildContext context) {
 
             prefs.setBool('isLoggedIn', true);
             failedAttempts = 0; // Reset jika login berhasil
-            Get.offAllNamed(Routes.HOME);
+            Get.offAllNamed(Routes.home);
           } else {
             failedAttempts++; // Tambah jika gagal
             setState(() {

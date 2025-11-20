@@ -15,7 +15,7 @@ abstract class Routes {
 
 
   //  Halaman Mahasiswa
-  static const HOME = _Paths.HOME;
+  static const home = _Paths.home;
   static const JADWAL = _Paths.JADWAL;
   static const KANBAN = _Paths.KANBAN;
   static const DOKUMEN = _Paths.DOKUMEN;
@@ -52,7 +52,7 @@ abstract class _Paths {
    static const LUPA_SANDI = '/lupa-sandi'; 
 
   // Halaman Mahasiswa
-  static const HOME = '/home';
+  static const home = '/home';
   static const JADWAL = '/jadwal';
   static const KANBAN = '/kanban';
   static const DOKUMEN = '/dokumen';

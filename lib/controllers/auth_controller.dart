@@ -5,23 +5,27 @@ import '../services/api_service.dart';
 import '../routes/app_pages.dart';
 
 class AuthController extends GetxController {
+  // Controller input form
   TextEditingController usernameController = TextEditingController();
   TextEditingController passwordController = TextEditingController();
 
   RxString selectedRole = "mahasiswa".obs;
   RxBool isLoading = false.obs;
 
-  void login() async {
+  // ============= LOGIN =============
+  Future<void> login() async {
+    isLoading.value = true;
+    final prefs = await SharedPreferences.getInstance();
+
     final username = usernameController.text.trim();
     final password = passwordController.text.trim();
-    final role = selectedRole.value;
+    final role = selectedRole.value.toLowerCase();
 
     if (username.isEmpty || password.isEmpty) {
-      Get.snackbar("Error", "ID Learning dan Password wajib diisi");
+      isLoading.value = false;
+      Get.snackbar("Error", "Username dan password wajib diisi");
       return;
     }
-
-    isLoading.value = true;
 
     final response = await AuthService.login(
       username: username,
@@ -32,73 +36,75 @@ class AuthController extends GetxController {
     isLoading.value = false;
 
     if (response['success'] == true) {
-      Get.snackbar("Berhasil", "Login berhasil");
-      final prefs = await SharedPreferences.getInstance();
-      prefs.setString("token", response['token']);
+      // Simpan token
+      await prefs.setString("token", response['token'] ?? "");
 
-      // Arahkan berdasarkan role
+      // Simpan role
+      await prefs.setString("role", role);
+
+      // Redirect sesuai role kamu
       if (role == "mahasiswa") {
-        Get.offAllNamed(Routes.HOME);
+        Get.offAllNamed(Routes.home);
       } else if (role == "dosen") {
         Get.offAllNamed(Routes.HOME_DOSEN);
       }
+
+      Get.snackbar("Berhasil", response['message']);
     } else {
-      final message = response['message'] ?? '';
-      final attempts = response['remaining_attempts'] ?? 0;
-      final warning = response['warning'];
-
-      String formattedMessage = "$message\nSisa percobaan: $attempts";
-
-      if (warning != null && warning.toString().trim().isNotEmpty) {
-        formattedMessage += "\nPerhatian: $warning";
-      }
-      // Tampilkan pesan error dari API Laravel
       Get.snackbar(
-        "Login Gagal",
-        formattedMessage,
-        backgroundColor: Colors.redAccent,
+        "Login gagal",
+        response['message'] ?? "Terjadi kesalahan",
+        backgroundColor: Colors.red,
         colorText: Colors.white,
       );
     }
   }
 
-  void logout() async {
+  // ============= LOGOUT =============
+  Future<void> logout() async {
     isLoading.value = true;
 
-    final logoutSuccess = await AuthService.logout();
+    // Coba logout ke server
+    bool logoutSuccess = false;
+    try {
+      logoutSuccess = await AuthService.logout();
+    } catch (_) {
+      logoutSuccess = false; // jika server error / tidak merespon
+    }
 
     isLoading.value = false;
 
-    // Hapus token & data user local
+    // Hapus seluruh session lokal
     final prefs = await SharedPreferences.getInstance();
     await prefs.clear();
 
-    // Reset state controller
+    // Reset semua controller
     usernameController.clear();
     passwordController.clear();
-    selectedRole.value = '';
+    selectedRole.value = "mahasiswa";
 
-    // Arahkan ke halaman welcome
-    Get.offAllNamed('/welcome');
+    // Pindah ke halaman welcome
+    Get.offAllNamed(Routes.WELCOME);
 
-    // Snackbar opsional
+    // Notifikasi ke user
     if (logoutSuccess) {
       Get.snackbar(
         "Logout Berhasil",
-        "Anda berhasil keluar.",
+        "Anda berhasil keluar",
         backgroundColor: Colors.green,
         colorText: Colors.white,
       );
     } else {
       Get.snackbar(
         "Logout",
-        "Logout lokal berhasil. (Server gagal merespon)",
+        "Logout lokal berhasil (server tidak merespon)",
         backgroundColor: Colors.orange,
         colorText: Colors.white,
       );
     }
   }
 
+  // ============= REGISTER =============
   Future<void> register({
     required String nama,
     required String email,
@@ -120,7 +126,6 @@ class AuthController extends GetxController {
 
     isLoading.value = false;
 
-    print(response);
     if (response['success'] == true) {
       Get.snackbar(
         "Sukses",
@@ -128,11 +133,11 @@ class AuthController extends GetxController {
         backgroundColor: Colors.green,
         colorText: Colors.white,
       );
-      Get.back(); // tutup modal
+      Get.back();
     } else {
       Get.snackbar(
         "Gagal",
-        response['message'] ?? "Registrasi gagal",
+        response['message'],
         backgroundColor: Colors.red,
         colorText: Colors.white,
       );

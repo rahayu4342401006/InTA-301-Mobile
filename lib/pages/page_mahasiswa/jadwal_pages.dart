@@ -601,8 +601,8 @@ class _BottomNavBarState extends State<_BottomNavBar> {
           _BottomNavItem(
             icon: Icons.home,
             label: "Beranda",
-            isActive: currentPage == Routes.HOME,
-            onTap: () => _onTap(Routes.HOME),
+            isActive: currentPage == Routes.home,
+            onTap: () => _onTap(Routes.home),
           ),
           _BottomNavItem(
             icon: Icons.calendar_month,

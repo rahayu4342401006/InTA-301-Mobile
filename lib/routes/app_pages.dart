@@ -82,7 +82,7 @@ class AppPages {
 
     // 👨‍🎓 Halaman Mahasiswa
     GetPage(
-      name: _Paths.HOME,
+      name: Routes.home,
       page: () {
         final hasDosen = Get.arguments as bool? ?? true;
         return HomePage(hasDosen: hasDosen);

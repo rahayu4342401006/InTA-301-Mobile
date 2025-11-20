@@ -12,9 +12,8 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  // ✅ Inisialisasi controller
   final AuthController controller = Get.put(AuthController());
-  
+
   String selectedUser = "Mahasiswa";
   bool obscurePassword = true;
 
@@ -32,14 +31,13 @@ class _LoginPageState extends State<LoginPage> {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  Color(0xFF88BDF2), 
-                  Color(0xFF384959), 
+                  Color(0xFF88BDF2),
+                  Color(0xFF384959),
                 ],
               ),
             ),
           ),
 
-          // Isi Halaman
           SafeArea(
             bottom: false,
             child: ListView(
@@ -76,7 +74,7 @@ class _LoginPageState extends State<LoginPage> {
 
                 const SizedBox(height: 35),
 
-                // Card putih berisi form
+                // Card isi form
                 Container(
                   decoration: const BoxDecoration(
                     color: Colors.white,
@@ -93,10 +91,20 @@ class _LoginPageState extends State<LoginPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const SizedBox(height: 20),
+
+                      // 🚀 Dropdown FIXED
+                      Text("Masuk sebagai", style: _labelStyle()),
+                      const SizedBox(height: 10),
+
+                      DropdownButtonFormField<String>(
+                        value: controller.selectedRole.value == "mahasiswa"
+                            ? "Mahasiswa"
+                            : "Dosen",
                         decoration: InputDecoration(
                           filled: true,
                           fillColor: const Color(0xFF88BDF2).withOpacity(0.3),
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
+                          contentPadding:
+                              const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(16),
                             borderSide: BorderSide(
@@ -104,50 +112,27 @@ class _LoginPageState extends State<LoginPage> {
                               width: 1,
                             ),
                           ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
-                            borderSide: BorderSide(
-                              color: const Color(0xFF88BDF2).withOpacity(0.3),
-                              width: 1,
-                            ),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.all(Radius.circular(16)),
-                            borderSide: BorderSide(
-                              color: Color(0xFF88BDF2),
-                              width: 1.5,
-                            ),
-                          ),
                         ),
-
-                        buttonStyleData: const ButtonStyleData(
-                          padding: EdgeInsets.zero,
-                        ),
-
-                        dropdownStyleData: DropdownStyleData(
-                          maxHeight: 200,
-                          decoration: BoxDecoration(
-                            color: Color(0xFFDDEEFF),
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                        ),
-
                         items: const [
-                          DropdownMenuItem(value: "Mahasiswa", child: Text("Mahasiswa")),
-                          DropdownMenuItem(value: "Dosen", child: Text("Dosen")),
+                          DropdownMenuItem(
+                              value: "Mahasiswa", child: Text("Mahasiswa")),
+                          DropdownMenuItem(
+                              value: "Dosen", child: Text("Dosen")),
                         ],
-
                         onChanged: (value) {
-                          setState(() => selectedUser = value!);
+                          if (value == "Mahasiswa") {
+                            controller.selectedRole.value = "mahasiswa";
+                          } else {
+                            controller.selectedRole.value = "dosen";
+                          }
                         },
                       ),
-                      SizedBox(height: 15),
-                      _buildLabel(
-                        selectedUser == "Mahasiswa" ? "NIM" : "NIK",
-                      ),
-                      const SizedBox(height: 15),
 
-                      _buildLabel("ID Learning"),
+                      const SizedBox(height: 20),
+
+                      _buildLabel(
+                        controller.selectedRole.value == "mahasiswa" ? "NIM" : "NIK"
+                      ),
                       _buildField(controller: controller.usernameController),
                       const SizedBox(height: 15),
 
@@ -162,8 +147,10 @@ class _LoginPageState extends State<LoginPage> {
                           });
                         },
                       ),
+
                       const SizedBox(height: 30),
 
+                      // Tombol Login
                       Obx(() => SizedBox(
                         height: 50,
                         width: double.infinity,
@@ -175,9 +162,9 @@ class _LoginPageState extends State<LoginPage> {
                                 },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFF384959),
-                            disabledBackgroundColor: Colors.grey, // ✅ Warna saat disabled
+                            disabledBackgroundColor: Colors.grey,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16), 
+                              borderRadius: BorderRadius.circular(16),
                             ),
                           ),
                           child: controller.isLoading.value
@@ -187,8 +174,7 @@ class _LoginPageState extends State<LoginPage> {
                                   child: CircularProgressIndicator(
                                     color: Colors.white,
                                     strokeWidth: 2,
-                                  ),
-                                )
+                                  ))
                               : Text(
                                   "Login",
                                   style: whiteTextStyle.copyWith(
@@ -243,10 +229,16 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
+  TextStyle _labelStyle() {
+    return const TextStyle(
+      fontWeight: FontWeight.w600,
+      fontSize: 14,
+      color: Colors.black,
+    );
+  }
+
   @override
   void dispose() {
-    // ✅ Cleanup controller saat page di dispose
-    // Get.delete<AuthController>(); // Opsional, tergantung kebutuhan
     super.dispose();
   }
 }
@@ -278,22 +270,22 @@ Widget _buildField({
       contentPadding:
           const EdgeInsets.symmetric(vertical: 12, horizontal: 15),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16), 
+        borderRadius: BorderRadius.circular(16),
         borderSide: BorderSide(
           color: const Color(0xFF88BDF2).withOpacity(0.3),
           width: 1,
         ),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16), 
+        borderRadius: BorderRadius.circular(16),
         borderSide: BorderSide(
           color: const Color(0xFF88BDF2).withOpacity(0.3),
           width: 1,
         ),
       ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16), 
-        borderSide: const BorderSide(
+      focusedBorder: const OutlineInputBorder(
+        borderRadius: BorderRadius.all(Radius.circular(16)),
+        borderSide: BorderSide(
           color: Color(0xFF88BDF2),
           width: 1.5,
         ),
